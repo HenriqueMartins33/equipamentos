@@ -22,6 +22,7 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
+        'role'
     ];
 
     /**
@@ -45,5 +46,14 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
         ];
+    }
+    public function emprestimosRegistados()
+    {
+        return $this->hasMany(Emprestimo::class, 'gestor_id');
+    }
+
+    public function indisponibilidadesDeclaradas()
+    {
+        return $this->hasMany(Indisponibilidade::class, 'gestor_id');
     }
 }

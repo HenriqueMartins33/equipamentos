@@ -19,6 +19,7 @@ return new class extends Migration
             $table->enum('estado', ['disponivel', 'emprestado', 'indisponivel'])->default('disponivel');
             $table->foreignId('categoria_id')->constrained('categorias')->restrictOnDelete();
             $table->timestamps();
+            $table->softDeletes();
         });
     }
 

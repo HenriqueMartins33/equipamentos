@@ -19,6 +19,8 @@ return new class extends Migration
             $table->string('password');
             $table->enum('role', ['administrador', 'gestor', 'utilizador'])->default('utilizador');
             $table->timestamps();
+            $table->rememberToken();
+            $table->softDeletes();
         });
 
         Schema::create('password_reset_tokens', function (Blueprint $table) {

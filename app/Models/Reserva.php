@@ -6,5 +6,5 @@ use Illuminate\Database\Eloquent\Model;
 
 class Reserva extends Model
 {
-    //
+    public function emprestimo() { return $this->hasOne(Emprestimo::class); }
 }
