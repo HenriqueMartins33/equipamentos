@@ -2,9 +2,11 @@
     <x-slot name="header">
         <div class="flex justify-between items-center">
             <h2 class="font-semibold text-xl text-gray-800 leading-tight">Equipamentos</h2>
-            <a href="{{ route('equipamentos.create') }}" class="px-4 py-2 bg-gray-800 text-white text-xs font-semibold uppercase rounded-md hover:bg-gray-700">
-                Novo equipamento
-            </a>
+            @can('manage-equipamentos')
+                <a href="{{ route('equipamentos.create') }}" class="px-4 py-2 bg-gray-800 text-white text-xs font-semibold uppercase rounded-md hover:bg-gray-700">
+                    Novo equipamento
+                </a>
+            @endcan
         </div>
     </x-slot>
 
@@ -52,7 +54,9 @@
                                 <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Nome</th>
                                 <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Categoria</th>
                                 <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Estado</th>
-                                <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Ações</th>
+                                @can('manage-equipamentos')
+                                    <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Ações</th>
+                                @endcan
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-gray-200">
@@ -75,14 +79,16 @@
                                             {{ \App\Models\Equipamento::ESTADOS[$equipamento->estado] }}
                                         </span>
                                     </td>
-                                    <td class="px-4 py-3 text-right whitespace-nowrap">
-                                        <a href="{{ route('equipamentos.edit', $equipamento) }}" class="text-indigo-600 hover:underline">Editar</a>
-                                        <form action="{{ route('equipamentos.destroy', $equipamento) }}" method="POST" class="inline" onsubmit="return confirm('Eliminar este equipamento?')">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" class="ml-3 text-red-600 hover:underline">Eliminar</button>
-                                        </form>
-                                    </td>
+                                    @can('manage-equipamentos')
+                                        <td class="px-4 py-3 text-right whitespace-nowrap">
+                                            <a href="{{ route('equipamentos.edit', $equipamento) }}" class="text-indigo-600 hover:underline">Editar</a>
+                                            <form action="{{ route('equipamentos.destroy', $equipamento) }}" method="POST" class="inline" onsubmit="return confirm('Eliminar este equipamento?')">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit" class="ml-3 text-red-600 hover:underline">Eliminar</button>
+                                            </form>
+                                        </td>
+                                    @endcan
                                 </tr>
                             @empty
                                 <tr>

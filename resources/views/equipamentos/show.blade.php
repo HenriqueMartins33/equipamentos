@@ -2,9 +2,11 @@
     <x-slot name="header">
         <div class="flex justify-between items-center">
             <h2 class="font-semibold text-xl text-gray-800 leading-tight">{{ $equipamento->nome }}</h2>
-            <a href="{{ route('equipamentos.edit', $equipamento) }}" class="px-4 py-2 bg-gray-800 text-white text-xs font-semibold uppercase rounded-md hover:bg-gray-700">
-                Editar
-            </a>
+            @can('manage-equipamentos')
+                <a href="{{ route('equipamentos.edit', $equipamento) }}" class="px-4 py-2 bg-gray-800 text-white text-xs font-semibold uppercase rounded-md hover:bg-gray-700">
+                    Editar
+                </a>
+            @endcan
         </div>
     </x-slot>
 
@@ -19,7 +21,9 @@
                     <dd class="sm:col-span-2">{{ $equipamento->nome }}</dd>
 
                     <dt class="text-sm font-medium text-gray-500">Categoria</dt>
-                    <dd class="sm:col-span-2">{{ $equipamento->categoria->nome }}</dd>
+                    <dd class="sm:col-span-2">
+                        <a href="{{ route('categorias.show', $equipamento->categoria) }}" class="text-indigo-600 hover:underline">{{ $equipamento->categoria->nome }}</a>
+                    </dd>
 
                     <dt class="text-sm font-medium text-gray-500">Estado</dt>
                     <dd class="sm:col-span-2">{{ \App\Models\Equipamento::ESTADOS[$equipamento->estado] }}</dd>
