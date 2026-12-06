@@ -5,10 +5,19 @@ namespace App\Http\Controllers;
 use App\Models\Categoria;
 use App\Models\Equipamento;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Controllers\HasMiddleware;
+use Illuminate\Routing\Controllers\Middleware;
 use Illuminate\Validation\Rule;
 
-class EquipamentoController extends Controller
+class EquipamentoController extends Controller implements HasMiddleware
 {
+    public static function middleware(): array
+    {
+        return [
+            new Middleware('can:manage-equipamentos', except: ['index', 'show']),
+        ];
+    }
+
     public function index(Request $request)
     {
         $equipamentos = Equipamento::with('categoria')

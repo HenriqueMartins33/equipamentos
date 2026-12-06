@@ -4,10 +4,19 @@ namespace App\Http\Controllers;
 
 use App\Models\Categoria;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Controllers\HasMiddleware;
+use Illuminate\Routing\Controllers\Middleware;
 use Illuminate\Validation\Rule;
 
-class CategoriaController extends Controller
+class CategoriaController extends Controller implements HasMiddleware
 {
+    public static function middleware(): array
+    {
+        return [
+            new Middleware('can:manage-categorias', except: ['index', 'show']),
+        ];
+    }
+
     public function index()
     {
         $categorias = Categoria::withCount('equipamentos')
