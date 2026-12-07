@@ -1,9 +1,9 @@
 <?php
 
-use App\Http\Controllers\Auth\ReservaController;
-use App\Http\Controllers\ProfileController;
-use Illuminate\Support\Facades\Route;
 
+use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\ReservaController;
+use Illuminate\Support\Facades\Route;
 Route::get('/', function () {
     return view('welcome');
 });
