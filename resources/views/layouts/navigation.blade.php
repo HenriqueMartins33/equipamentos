@@ -38,6 +38,12 @@
                         </x-nav-link>
                     @endcan
 
+                    @can('manage-users')
+                        <x-nav-link :href="route('users.index')" :active="request()->routeIs('users.*')">
+                            Utilizadores
+                        </x-nav-link>
+                    @endcan
+
                 </div>
             </div>
 
@@ -113,6 +119,12 @@
             @can('manage-indisponibilidades')
                 <x-responsive-nav-link :href="route('indisponibilidades.index')" :active="request()->routeIs('indisponibilidades.*')">
                     Indisponibilidades
+                </x-responsive-nav-link>
+            @endcan
+
+            @can('manage-users')
+                <x-responsive-nav-link :href="route('users.index')" :active="request()->routeIs('users.*')">
+                    Utilizadores
                 </x-responsive-nav-link>
             @endcan
 
