@@ -1,11 +1,11 @@
 <?php
-
 use App\Http\Controllers\CategoriaController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\EmprestimoController;
 use App\Http\Controllers\EquipamentoController;
-
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReservaController;
+use App\Http\Controllers\IndisponibilidadeController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -29,5 +29,19 @@ Route::middleware('auth')->group(function () {
     Route::resource('equipamentos', EquipamentoController::class);
 });
 
+
+Route::middleware(['auth', 'can:manage-emprestimos'])->group(function () {
+    Route::get('/emprestimos', [EmprestimoController::class, 'index'])->name('emprestimos.index');
+    Route::get('/emprestimos/create', [EmprestimoController::class, 'create'])->name('emprestimos.create');
+    Route::post('/emprestimos', [EmprestimoController::class, 'store'])->name('emprestimos.store');
+    Route::get('/emprestimos/{emprestimo}', [EmprestimoController::class, 'show'])->name('emprestimos.show');
+    Route::get('/emprestimos/{emprestimo}/edit', [EmprestimoController::class, 'edit'])->name('emprestimos.edit');
+    Route::put('/emprestimos/{emprestimo}', [EmprestimoController::class, 'update'])->name('emprestimos.update');
+    Route::delete('/emprestimos/{emprestimo}', [EmprestimoController::class, 'destroy'])->name('emprestimos.destroy');
+});
+
+Route::middleware(['auth', 'can:manage-indisponibilidades'])->group(function () {
+    Route::resource('indisponibilidades', IndisponibilidadeController::class);
+});
 
 require __DIR__.'/auth.php';

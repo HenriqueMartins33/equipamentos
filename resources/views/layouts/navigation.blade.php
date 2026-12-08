@@ -25,6 +25,19 @@
                     <x-nav-link :href="route('reservas.index')" :active="request()->routeIs('reservas.*')">
                         {{ __('Reservas') }}
                     </x-nav-link>
+
+                    @can('manage-emprestimos')
+                        <x-nav-link :href="route('emprestimos.index')" :active="request()->routeIs('emprestimos.*')">
+                            Empréstimos
+                        </x-nav-link>
+                    @endcan
+
+                    @can('manage-indisponibilidades')
+                        <x-nav-link :href="route('indisponibilidades.index')" :active="request()->routeIs('indisponibilidades.*')">
+                            Indisponibilidades
+                        </x-nav-link>
+                    @endcan
+
                 </div>
             </div>
 
@@ -89,7 +102,20 @@
 
             <x-responsive-nav-link :href="route('reservas.index')" :active="request()->routeIs('reservas.*')">
                 {{ __('Reservas') }}
+
             </x-responsive-nav-link>
+            @can('manage-emprestimos')
+                <x-responsive-nav-link :href="route('emprestimos.index')" :active="request()->routeIs('emprestimos.*')">
+                    Empréstimos
+                </x-responsive-nav-link>
+            @endcan
+
+            @can('manage-indisponibilidades')
+                <x-responsive-nav-link :href="route('indisponibilidades.index')" :active="request()->routeIs('indisponibilidades.*')">
+                    Indisponibilidades
+                </x-responsive-nav-link>
+            @endcan
+
         </div>
 
         <!-- Responsive Settings Options -->
