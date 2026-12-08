@@ -1,78 +1,115 @@
-@extends('layouts.main')
-@section('title', 'Empréstimos')
-
-@section('content')
-    <div class="container mt-4">
-        <div class="d-flex justify-content-between align-items-center mb-3">
-            <h1>Empréstimos Ativos</h1>
-            <a href="{{ route('emprestimos.create') }}" class="btn btn-primary">Registar Empréstimo</a>
+<x-app-layout>
+    <x-slot name="header">
+        <div class="flex justify-between items-center">
+            <h2 class="font-semibold text-xl text-gray-800 leading-tight">Empréstimos</h2>
+            <a href="{{ route('emprestimos.create') }}" class="px-4 py-2 bg-gray-800 text-white text-xs font-semibold uppercase rounded-md hover:bg-gray-700">
+                Novo empréstimo
+            </a>
         </div>
+    </x-slot>
 
-        @if($emprestimosAtivos->isEmpty())
-            <p>Não existem empréstimos ativos.</p>
-        @else
-            <table class="table table-striped">
-                <thead>
-                <tr>
-                    <th>#</th>
-                    <th>Equipamento</th>
-                    <th>Utilizador</th>
-                    <th>Levantamento</th>
-                    <th>Devolução Prevista</th>
-                    <th>Ações</th>
-                </tr>
-                </thead>
-                <tbody>
-                @foreach($emprestimosAtivos as $emp)
-                    <tr>
-                        <td>{{ $emp->id }}</td>
-                        <td>{{ $emp->reserva->equipamento->nome }}</td>
-                        <td>{{ $emp->reserva->user->name }}</td>
-                        <td>{{ $emp->data_levantamento }}</td>
-                        <td>{{ $emp->reserva->data_fim }}</td>
-                        <td>
-                            <a href="{{ route('emprestimos.show', $emp) }}" class="btn btn-sm btn-secondary">Ver</a>
-                            <a href="{{ route('emprestimos.edit', $emp) }}" class="btn btn-sm btn-success">Registar Devolução</a>
-                            <form action="{{ route('emprestimos.destroy', $emp) }}" method="POST" style="display:inline-block;">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Eliminar este empréstimo?')">Eliminar</button>
-                            </form>
-                        </td>
-                    </tr>
-                @endforeach
-                </tbody>
-            </table>
-        @endif
+    <div class="py-12">
+        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
+            @if (session('msg') || session('success'))
+                <div class="p-4 bg-green-100 text-green-800 rounded-md">{{ session('msg') ?? session('success') }}</div>
+            @endif
+            @if (session('error'))
+                <div class="p-4 bg-red-100 text-red-800 rounded-md">{{ session('error') }}</div>
+            @endif
 
-        <h2 class="mt-5">Histórico de Devoluções</h2>
-        @if($emprestimosDevolvidos->isEmpty())
-            <p>Ainda não existem devoluções registadas.</p>
-        @else
-            <table class="table table-striped">
-                <thead>
-                <tr>
-                    <th>#</th>
-                    <th>Equipamento</th>
-                    <th>Utilizador</th>
-                    <th>Levantamento</th>
-                    <th>Devolução</th>
-                    <th>Observações</th>
-                </tr>
-                </thead>
-                <tbody>
-                @foreach($emprestimosDevolvidos as $emp)
-                    <tr>
-                        <td>{{ $emp->id }}</td>
-                        <td>{{ $emp->reserva->equipamento->nome }}</td>
-                        <td>{{ $emp->reserva->user->name }}</td>
-                        <td>{{ $emp->data_levantamento }}</td>
-                        <td>{{ $emp->data_devolucao }}</td>
-                        <td>{{ $emp->observacoes_devolucao ?? '-' }}</td>
-                    </tr>
-                @endforeach
-                </tbody>
-            </table>
-        @endif
+            {{-- Empréstimos Ativos --}}
+            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
+                <div class="p-6 text-gray-900 overflow-x-auto">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-4">Empréstimos Ativos</h3>
+                    <table class="min-w-full divide-y divide-gray-200">
+                        <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Equipamento</th>
+                            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Utilizador</th>
+                            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Levantamento</th>
+                            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Estado</th>
+                            <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Ações</th>
+                        </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-200">
+                        @forelse ($emprestimosAtivos as $emprestimo)
+                            <tr>
+                                <td class="px-4 py-3 font-medium">
+                                    <a href="{{ route('emprestimos.show', $emprestimo) }}" class="hover:underline">
+                                        {{ $emprestimo->reserva->equipamento->codigo }} - {{ $emprestimo->reserva->equipamento->nome }}
+                                    </a>
+                                </td>
+                                <td class="px-4 py-3 text-gray-600">{{ $emprestimo->reserva->user->name }}</td>
+                                <td class="px-4 py-3 whitespace-nowrap">{{ \Carbon\Carbon::parse($emprestimo->data_levantamento)->format('d/m/Y') }}</td>
+                                <td class="px-4 py-3 whitespace-nowrap">
+                                    <span class="px-2 py-1 text-xs font-semibold rounded-full bg-yellow-100 text-yellow-800">Em curso</span>
+                                </td>
+                                <td class="px-4 py-3 text-right whitespace-nowrap">
+                                    <a href="{{ route('emprestimos.edit', $emprestimo) }}" class="text-indigo-600 hover:underline">Registar Devolução</a>
+                                    <form action="{{ route('emprestimos.destroy', $emprestimo) }}" method="POST" class="inline" onsubmit="return confirm('Eliminar este empréstimo ativo?')">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="ml-3 text-red-600 hover:underline">Eliminar</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="5" class="px-4 py-6 text-center text-gray-500">Nenhum empréstimo ativo de momento.</td>
+                            </tr>
+                        @endforelse
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            {{-- Histórico de Devoluções --}}
+            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
+                <div class="p-6 text-gray-900 overflow-x-auto">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-4">Histórico de Devoluções</h3>
+                    <table class="min-w-full divide-y divide-gray-200">
+                        <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Equipamento</th>
+                            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Utilizador</th>
+                            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Levantamento</th>
+                            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Devolução</th>
+                            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Estado</th>
+                            <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Ações</th>
+                        </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-200">
+                        @forelse ($emprestimosDevolvidos as $emprestimo)
+                            <tr>
+                                <td class="px-4 py-3 font-medium">
+                                    <a href="{{ route('emprestimos.show', $emprestimo) }}" class="hover:underline">
+                                        {{ $emprestimo->reserva->equipamento->codigo }} - {{ $emprestimo->reserva->equipamento->nome }}
+                                    </a>
+                                </td>
+                                <td class="px-4 py-3 text-gray-600">{{ $emprestimo->reserva->user->name }}</td>
+                                <td class="px-4 py-3 whitespace-nowrap">{{ \Carbon\Carbon::parse($emprestimo->data_levantamento)->format('d/m/Y') }}</td>
+                                <td class="px-4 py-3 whitespace-nowrap">{{ \Carbon\Carbon::parse($emprestimo->data_devolucao)->format('d/m/Y') }}</td>
+                                <td class="px-4 py-3 whitespace-nowrap">
+                                    <span class="px-2 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800">Devolvido</span>
+                                </td>
+                                <td class="px-4 py-3 text-right whitespace-nowrap">
+                                    <a href="{{ route('emprestimos.show', $emprestimo) }}" class="text-indigo-600 hover:underline">Detalhes</a>
+                                    <form action="{{ route('emprestimos.destroy', $emprestimo) }}" method="POST" class="inline" onsubmit="return confirm('Eliminar este registo de empréstimo?')">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="ml-3 text-red-600 hover:underline">Eliminar</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="6" class="px-4 py-6 text-center text-gray-500">Nenhuma devolução registada.</td>
+                            </tr>
+                        @endforelse
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
     </div>
-@endsection
+</x-app-layout>
