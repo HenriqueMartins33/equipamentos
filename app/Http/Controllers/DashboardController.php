@@ -3,61 +3,96 @@
 namespace App\Http\Controllers;
 
 use App\Models\Categoria;
+use App\Models\Emprestimo;
 use App\Models\Equipamento;
+use App\Models\Indisponibilidade;
+use App\Models\Reserva;
+use App\Models\User;
 use Illuminate\Support\Facades\DB;
 
 class DashboardController extends Controller
 {
     public function index()
     {
+        $apenasPropriasReservas = auth()->user()->role === 'utilizador';
+
         $totalEquipamentos = Equipamento::count();
 
-        $porEstado = Equipamento::select('estado', DB::raw('COUNT(*) as total'))
-            ->groupBy('estado')
-            ->pluck('total', 'estado');
+        $idsEmprestados = Equipamento::whereHas('reservas.emprestimo', function ($query) {
+            $query->whereNull('data_devolucao');
+        })->pluck('id');
+
+        $idsIndisponiveis = Equipamento::whereHas('indisponibilidades', function ($query) {
+            $query->whereDate('data_inicio', '<=', today())
+                ->whereDate('data_fim', '>=', today());
+        })->whereNotIn('id', $idsEmprestados)->pluck('id');
+
+        $emprestados = $idsEmprestados->count();
+        $indisponiveis = $idsIndisponiveis->count();
+
+        $porEstado = collect([
+            'disponivel' => $totalEquipamentos - $emprestados - $indisponiveis,
+            'emprestado' => $emprestados,
+            'indisponivel' => $indisponiveis,
+        ]);
 
         $categorias = Categoria::withCount('equipamentos')
             ->orderByDesc('equipamentos_count')
             ->orderBy('nome')
             ->get();
 
-        $emprestimosAtivos = DB::table('emprestimos')
-            ->whereNull('data_devolucao')
-            ->count();
+        $maisReservados = Equipamento::with('categoria')
+            ->has('reservas')
+            ->withCount('reservas')
+            ->orderByDesc('reservas_count')
+            ->orderBy('nome')
+            ->limit(5)
+            ->get();
 
-        $reservasPendentes = DB::table('reservas')
-            ->where('estado', 'pendente')
-            ->count();
+        $reservasPendentes = Reserva::where('estado', 'pendente')->count();
 
-        $indisponibilidadesAtivas = DB::table('indisponibilidades')
-            ->whereDate('data_inicio', '<=', today())
+        $emprestimosAtivos = Emprestimo::whereNull('data_devolucao')->count();
+
+        $indisponibilidadesAtivas = Indisponibilidade::whereDate('data_inicio', '<=', today())
             ->whereDate('data_fim', '>=', today())
             ->count();
 
-        $reservasPorUtilizador = DB::table('users')
-            ->leftJoin('reservas', 'reservas.user_id', '=', 'users.id')
-            ->when(auth()->user()->role === 'utilizador', fn ($query) => $query->where('users.id', auth()->id()))
+        $reservasPorUtilizador = User::query()
+            ->join('reservas', 'reservas.user_id', '=', 'users.id')
+            ->whereNull('reservas.deleted_at')
+            ->when($apenasPropriasReservas, function ($query) {
+                $query->where('users.id', auth()->id());
+            })
             ->select(
+                'users.id',
                 'users.name',
-                'users.email',
-                DB::raw('COUNT(reservas.id) as total'),
-                DB::raw("COALESCE(SUM(reservas.estado = 'pendente'), 0) as pendentes"),
-                DB::raw("COALESCE(SUM(reservas.estado = 'aprovada'), 0) as aprovadas")
+                DB::raw('COUNT(*) as total'),
+                DB::raw("SUM(reservas.estado = 'pendente') as pendentes"),
+                DB::raw("SUM(reservas.estado = 'aprovada') as aprovadas")
             )
-            ->groupBy('users.id', 'users.name', 'users.email')
+            ->groupBy('users.id', 'users.name')
             ->orderByDesc('total')
-            ->orderBy('users.name')
             ->limit(10)
+            ->get();
+
+        $reservasRecentes = Reserva::with(['user:id,name', 'equipamento:id,nome,codigo'])
+            ->when($apenasPropriasReservas, function ($query) {
+                $query->where('user_id', auth()->id());
+            })
+            ->latest()
+            ->limit(5)
             ->get();
 
         return view('dashboard', compact(
             'totalEquipamentos',
             'porEstado',
             'categorias',
-            'emprestimosAtivos',
+            'maisReservados',
             'reservasPendentes',
+            'emprestimosAtivos',
             'indisponibilidadesAtivas',
-            'reservasPorUtilizador'
+            'reservasPorUtilizador',
+            'reservasRecentes'
         ));
     }
 }
