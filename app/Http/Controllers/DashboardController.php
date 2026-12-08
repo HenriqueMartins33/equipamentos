@@ -4,12 +4,15 @@ namespace App\Http\Controllers;
 
 use App\Models\Categoria;
 use App\Models\Equipamento;
+use App\Models\Reserva;
 use Illuminate\Support\Facades\DB;
 
 class DashboardController extends Controller
 {
     public function index()
     {
+        $apenasPropriasReservas = auth()->user()->role === 'utilizador';
+
         $totalEquipamentos = Equipamento::count();
 
         $porEstado = Equipamento::select('estado', DB::raw('COUNT(*) as total'))
@@ -21,12 +24,18 @@ class DashboardController extends Controller
             ->orderBy('nome')
             ->get();
 
+        $maisReservados = Equipamento::with('categoria')
+            ->has('reservas')
+            ->withCount('reservas')
+            ->orderByDesc('reservas_count')
+            ->orderBy('nome')
+            ->limit(5)
+            ->get();
+
+        $reservasPendentes = Reserva::where('estado', 'pendente')->count();
+
         $emprestimosAtivos = DB::table('emprestimos')
             ->whereNull('data_devolucao')
-            ->count();
-
-        $reservasPendentes = DB::table('reservas')
-            ->where('estado', 'pendente')
             ->count();
 
         $indisponibilidadesAtivas = DB::table('indisponibilidades')
@@ -35,14 +44,15 @@ class DashboardController extends Controller
             ->count();
 
         $reservasPorUtilizador = DB::table('users')
-            ->leftJoin('reservas', 'reservas.user_id', '=', 'users.id')
-            ->when(auth()->user()->role === 'utilizador', fn ($query) => $query->where('users.id', auth()->id()))
+            ->join('reservas', 'reservas.user_id', '=', 'users.id')
+            ->whereNull('reservas.deleted_at')
+            ->when($apenasPropriasReservas, fn ($query) => $query->where('users.id', auth()->id()))
             ->select(
                 'users.name',
                 'users.email',
                 DB::raw('COUNT(reservas.id) as total'),
-                DB::raw("COALESCE(SUM(reservas.estado = 'pendente'), 0) as pendentes"),
-                DB::raw("COALESCE(SUM(reservas.estado = 'aprovada'), 0) as aprovadas")
+                DB::raw("SUM(reservas.estado = 'pendente') as pendentes"),
+                DB::raw("SUM(reservas.estado = 'aprovada') as aprovadas")
             )
             ->groupBy('users.id', 'users.name', 'users.email')
             ->orderByDesc('total')
@@ -50,14 +60,22 @@ class DashboardController extends Controller
             ->limit(10)
             ->get();
 
+        $reservasRecentes = Reserva::with(['user:id,name', 'equipamento:id,nome,codigo'])
+            ->when($apenasPropriasReservas, fn ($query) => $query->where('user_id', auth()->id()))
+            ->latest()
+            ->limit(5)
+            ->get();
+
         return view('dashboard', compact(
             'totalEquipamentos',
             'porEstado',
             'categorias',
-            'emprestimosAtivos',
+            'maisReservados',
             'reservasPendentes',
+            'emprestimosAtivos',
             'indisponibilidadesAtivas',
-            'reservasPorUtilizador'
+            'reservasPorUtilizador',
+            'reservasRecentes'
         ));
     }
 }
