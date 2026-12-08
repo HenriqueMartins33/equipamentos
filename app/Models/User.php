@@ -35,6 +35,12 @@ class User extends Authenticatable
         'remember_token',
     ];
 
+    public const ROLES = [
+        'administrador' => 'Administrador',
+        'gestor' => 'Gestor',
+        'utilizador' => 'Utilizador',
+    ];
+
     /**
      * Get the attributes that should be cast.
      *

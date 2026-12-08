@@ -6,6 +6,7 @@ use App\Http\Controllers\EquipamentoController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReservaController;
 use App\Http\Controllers\IndisponibilidadeController;
+use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -42,6 +43,10 @@ Route::middleware(['auth', 'can:manage-emprestimos'])->group(function () {
 
 Route::middleware(['auth', 'can:manage-indisponibilidades'])->group(function () {
     Route::resource('indisponibilidades', IndisponibilidadeController::class);
+});
+
+Route::middleware(['auth', 'can:manage-users'])->group(function () {
+    Route::resource('users', UserController::class);
 });
 
 require __DIR__.'/auth.php';
