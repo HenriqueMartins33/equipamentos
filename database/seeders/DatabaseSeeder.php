@@ -16,9 +16,9 @@ class DatabaseSeeder extends Seeder
             UserSeeder::class,
             CategoriaSeeder::class,
             EquipamentoSeeder::class,
-            // ReservaSeeder::class,
-            // EmprestimoSeeder::class,
-            // IndisponibilidadeSeeder::class,
+            ReservaSeeder::class,
+            EmprestimoSeeder::class,
+            IndisponibilidadeSeeder::class,
         ]);
     }
 }

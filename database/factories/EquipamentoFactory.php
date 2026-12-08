@@ -24,7 +24,7 @@ class EquipamentoFactory extends Factory
                 'Berbequim',
             ]),
             'descricao' => fake()->sentence(),
-            'estado' => fake()->randomElement(['disponivel', 'emprestado', 'indisponivel']),
+            'estado' => 'disponivel',
             'categoria_id' => Categoria::factory(),
         ];
     }
