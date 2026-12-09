@@ -3,7 +3,7 @@
 Aplicação web de gestão de equipamentos, reservas, empréstimos e indisponibilidades.
 Projeto da unidade curricular Programação Web 2026/2027.
 
-Construído com Laravel 12, PHP, MySQL, Eloquent, Blade e Tailwind CSS.
+Construído com Laravel 12, PHP, MySQL, Eloquent, Blade, Tailwind CSS e Sanctum.
 
 ## Autores
 
@@ -80,23 +80,45 @@ O seeder cria também 5 utilizadores aleatórios (emails `example.org`) para tes
 
 ## API REST
 
-Prefixo `/api`. Os pedidos devem enviar o cabeçalho `Accept: application/json`.
+Prefixo `/api`. Todos os pedidos devem enviar o cabeçalho `Accept: application/json`.
 
-| Recurso | Endpoints |
-| --- | --- |
-| Categorias | GET, POST `/api/categorias` · GET, PUT, DELETE `/api/categorias/{id}` |
-| Equipamentos | GET, POST `/api/equipamentos` · GET, PUT, DELETE `/api/equipamentos/{id}` |
-| Reservas | GET, POST `/api/reservas` · GET, PUT, DELETE `/api/reservas/{id}` |
-| Empréstimos | GET, POST `/api/emprestimos` · GET, PUT, DELETE `/api/emprestimos/{id}` |
-| Indisponibilidades | GET, POST `/api/indisponibilidades` · GET, PUT, DELETE `/api/indisponibilidades/{id}` |
+### Autenticação
 
-Exemplo:
+A API usa tokens do Laravel Sanctum. Sem token, todas as rotas (exceto o login) respondem `401`.
+
+1. `POST /api/login` com `email` e `password` devolve um `token`.
+2. Nos restantes pedidos envia o cabeçalho `Authorization: Bearer <token>`.
+3. `POST /api/logout` invalida o token atual.
+4. `GET /api/user` devolve o utilizador autenticado.
 
 ```bash
-curl -H "Accept: application/json" http://127.0.0.1:8000/api/equipamentos
+curl -X POST http://127.0.0.1:8000/api/login \
+  -H "Accept: application/json" \
+  -H "Content-Type: application/json" \
+  -d '{"email":"admin@uac.pt","password":"password"}'
 ```
+
+```bash
+curl http://127.0.0.1:8000/api/equipamentos \
+  -H "Accept: application/json" \
+  -H "Authorization: Bearer <token>"
+```
+
+### Recursos e permissões
+
+| Recurso | Endpoints | Acesso |
+| --- | --- | --- |
+| Categorias | GET `/api/categorias` · GET `/api/categorias/{id}` | Qualquer utilizador autenticado |
+| | POST `/api/categorias` · PUT, DELETE `/api/categorias/{id}` | Administrador |
+| Equipamentos | GET `/api/equipamentos` · GET `/api/equipamentos/{id}` | Qualquer utilizador autenticado |
+| | POST `/api/equipamentos` · PUT, DELETE `/api/equipamentos/{id}` | Administrador |
+| Reservas | GET, POST `/api/reservas` · GET, PUT, DELETE `/api/reservas/{id}` | Qualquer utilizador autenticado |
+| Empréstimos | GET, POST `/api/emprestimos` · GET, PUT, DELETE `/api/emprestimos/{id}` | Gestor |
+| Indisponibilidades | GET, POST `/api/indisponibilidades` · GET, PUT, DELETE `/api/indisponibilidades/{id}` | Gestor |
+
+Um utilizador sem a permissão necessária recebe `403`.
 
 ## Estrutura da base de dados
 
-Tabelas: `users`, `categorias`, `equipamentos`, `reservas`, `emprestimos`, `indisponibilidades`.
+Tabelas: `users`, `categorias`, `equipamentos`, `reservas`, `emprestimos`, `indisponibilidades`, `personal_access_tokens`.
 As migrations estão em `database/migrations` e os dados de exemplo em `database/seeders`.
